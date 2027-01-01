@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="answer">
+    <article class="turn turn-bot" th:classappend="${unknown} ? 'turn-unknown'">
+        <div class="label" th:text="${unknown} ? 'no match' : 'assistant'">assistant</div>
+        <div class="bubble">
+            <div class="answer" th:utext="${answerHtml}"></div>
+            <p class="note" th:if="${unknown}">
+                Nothing in the loaded specs matched. Try naming the API (for example TMF622) or the schema.
+            </p>
+            <details class="sources" th:unless="${#lists.isEmpty(sources)}" open>
+                <summary th:text="${#lists.size(sources)} + (${#lists.size(sources)} == 1 ? ' source' : ' sources')">2 sources</summary>
+                <ul>
+                    <li th:each="s : ${sources}">
+                        <span class="tag tag-tmf" th:text="${s.tmf}">TMF622</span>
+                        <span class="tag" th:text="'v' + ${s.version}">v5.0.0</span>
+                        <span class="tag tag-type" th:text="${s.type}">schema</span>
+                        <code th:text="${s.name}">ProductOrder_FVO</code>
+                        <span class="score" th:if="${s.score != null}"
+                              th:title="'similarity ' + ${s.score}"
+                              th:text="${#numbers.formatDecimal(s.score, 1, 2)}">0.45</span>
+                    </li>
+                </ul>
+            </details>
+        </div>
+    </article>
+</th:block>
+
+<th:block th:fragment="error">
+    <article class="turn turn-error" role="alert">
+        <div class="label">error</div>
+        <div class="bubble">
+            <p class="err-msg" th:text="${message}">Something went wrong.</p>
+            <p class="err-hint" th:if="${hint}" th:text="${hint}">Try again.</p>
+        </div>
+    </article>
+</th:block>
+
+</body>
+</html>

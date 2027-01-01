@@ -34,6 +34,13 @@ public class IngestionManifestRepository {
                 .optional();
     }
 
+    public List<ManifestEntry> findAll() {
+        return jdbc.sql("SELECT tmf, version, source, chunk_count FROM ingestion_manifest ORDER BY tmf, version")
+                .query((rs, i) -> new ManifestEntry(
+                        rs.getString("tmf"), rs.getString("version"), rs.getString("source"), rs.getInt("chunk_count")))
+                .list();
+    }
+
     public List<String> findVersions(String tmf) {
         return jdbc.sql("SELECT version FROM ingestion_manifest WHERE tmf = ?")
                 .params(tmf)

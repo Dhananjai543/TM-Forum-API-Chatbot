@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TM Forum API Chat</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/webjars/htmx.org/2.0.4/dist/htmx.min.js}" defer></script>
+    <script th:src="@{/js/chat.js}" defer></script>
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">TMF</span>
+            <span class="brand-name">API Chat</span>
+        </div>
+        <div class="status">
+            <span class="dot" th:classappend="${dbDown} ? 'dot-off' : 'dot-on'"></span>
+            <span th:if="${dbDown}">database offline</span>
+            <span th:unless="${dbDown}"
+                  th:text="${#lists.size(apis)} + (${#lists.size(apis)} == 1 ? ' spec loaded' : ' specs loaded')">0 specs loaded</span>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/}">New conversation</a>
+    </header>
+
+    <main id="messages" class="messages" aria-live="polite">
+        <section class="empty" id="empty-state">
+            <h1>Ask about the TM Forum APIs you've loaded.</h1>
+            <p>Answers are built only from the ingested specifications, and list the endpoint or schema they came from.</p>
+            <ul class="loaded" th:unless="${#lists.isEmpty(apis)}">
+                <li th:each="api : ${apis}">
+                    <span class="tag tag-tmf" th:text="${api.tmf}">TMF620</span>
+                    <span class="tag" th:text="'v' + ${api.version}">v4.1.0</span>
+                    <span class="muted" th:text="${api.chunkCount} + ' chunks'">168 chunks</span>
+                </li>
+            </ul>
+            <div class="examples">
+                <button type="button" class="example"
+                        data-question="What are the mandatory fields to create a TMF622 product order?">
+                    Mandatory fields to create a TMF622 product order
+                </button>
+                <button type="button" class="example"
+                        data-question="Which TMF620 endpoints work with productOffering?">
+                    TMF620 endpoints for productOffering
+                </button>
+                <button type="button" class="example"
+                        data-question="What does PATCH /productOffering/{id} return in TMF620?">
+                    What PATCH /productOffering/{id} returns
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div id="thinking" class="thinking htmx-indicator" role="status">
+        <span class="scan"></span>
+        <span>searching specs and drafting an answer</span>
+    </div>
+
+    <form id="ask" class="composer" hx-post="/ui/chat" hx-target="#messages" hx-swap="beforeend"
+          hx-indicator="#thinking" hx-disabled-elt="find button">
+        <input type="hidden" name="conversationId" th:value="${conversationId}">
+        <div class="composer-input">
+            <textarea name="question" rows="2" maxlength="2000" required
+                      placeholder="Ask about an endpoint, schema or field..."
+                      aria-label="Question"></textarea>
+            <button type="submit" class="btn btn-primary">Send</button>
+        </div>
+        <div class="composer-meta">
+            <label class="scope">
+                <span>scope</span>
+                <select name="scope">
+                    <option value="">all APIs</option>
+                    <option th:each="api : ${apis}"
+                            th:value="${api.tmf} + '|' + ${api.version}"
+                            th:text="${api.tmf} + ' v' + ${api.version}">TMF622 v5.0.0</option>
+                </select>
+            </label>
+            <span class="muted">Enter to send, Shift+Enter for a new line</span>
+            <span class="session" th:text="'session ' + ${#strings.substring(conversationId, 0, 8)}">session 1a2b3c4d</span>
+        </div>
+    </form>
+</div>
+
+<template id="user-template">
+    <article class="turn turn-user">
+        <div class="label">you</div>
+        <div class="bubble"></div>
+    </article>
+</template>
+
+<template id="error-template">
+    <article class="turn turn-error" role="alert">
+        <div class="label">error</div>
+        <div class="bubble">
+            <p class="err-msg"></p>
+            <p class="err-hint"></p>
+        </div>
+    </article>
+</template>
+</body>
+</html>
