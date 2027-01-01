@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: tmf-api-chatbot
+  ai:
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+      converse:
+        chat:
+          options:
+            model: ${CHAT_MODEL:us.amazon.nova-lite-v1:0}
+            temperature: 0.2
+            max-tokens: 800
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
