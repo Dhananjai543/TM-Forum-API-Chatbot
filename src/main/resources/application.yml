@@ -30,7 +30,9 @@ spring:
         initialize-schema: true
         # Must match the output size of EMBEDDING_MODEL (Titan Text v2 = 1024)
         dimensions: ${EMBEDDING_DIMENSIONS:1024}
-        index-type: HNSW
+        # HNSW filters metadata *after* the approximate search, so TMF/version-filtered queries can come back empty.
+        # Exact search (NONE) is fast for a few thousand chunks; switch to HNSW only for much larger corpora.
+        index-type: ${VECTOR_INDEX_TYPE:NONE}
         distance-type: COSINE_DISTANCE
 
 app:

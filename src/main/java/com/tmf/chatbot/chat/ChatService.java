@@ -43,7 +43,16 @@ public class ChatService {
 
         String answer = answerText(response);
         List<Document> documents = retrievedDocuments(response);
-        if (documents.isEmpty() || answer.isBlank() || isIDontKnow(answer)) {
+        if (documents.isEmpty()) {
+            log.info("No chunks above the similarity threshold for scope {}", filter == null ? "all APIs" : filter);
+            return ChatResponse.unknown();
+        }
+        log.info("Retrieved {} chunks: {}", documents.size(), documents.stream()
+                .map(d -> "%s %s [%s] score=%.3f".formatted(d.getMetadata().get("tmf"), d.getMetadata().get("version"),
+                        d.getMetadata().get("name"), d.getScore() == null ? 0.0 : d.getScore()))
+                .toList());
+        if (answer.isBlank() || isIDontKnow(answer)) {
+            log.info("Model answered \"I don't know\" despite retrieved chunks");
             return ChatResponse.unknown();
         }
         return new ChatResponse(answer, SourceRef.from(documents));
