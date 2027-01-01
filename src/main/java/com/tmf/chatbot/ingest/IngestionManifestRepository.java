@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -31,6 +32,13 @@ public class IngestionManifestRepository {
                 .params(tmf, version)
                 .query(String.class)
                 .optional();
+    }
+
+    public List<String> findVersions(String tmf) {
+        return jdbc.sql("SELECT version FROM ingestion_manifest WHERE tmf = ?")
+                .params(tmf)
+                .query(String.class)
+                .list();
     }
 
     public void upsert(String tmf, String version, String source, String sha256, int chunkCount) {

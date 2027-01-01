@@ -1,5 +1,9 @@
 package com.tmf.chatbot.chat;
 
+import com.tmf.chatbot.rag.SearchScope;
+import com.tmf.chatbot.rag.TmfFilterResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
@@ -12,15 +16,28 @@ import java.util.Locale;
 @Service
 public class ChatService {
 
-    private final ChatClient chatClient;
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
-    public ChatService(ChatClient chatClient) {
+    private final ChatClient chatClient;
+    private final TmfFilterResolver filterResolver;
+
+    public ChatService(ChatClient chatClient, TmfFilterResolver filterResolver) {
         this.chatClient = chatClient;
+        this.filterResolver = filterResolver;
     }
 
-    public ChatResponse ask(String question) {
+    public ChatResponse ask(ChatRequest request) {
+        SearchScope scope = filterResolver.resolve(request.question(), request.tmf(), request.version());
+        String filter = scope.toFilterExpression();
+        log.info("Question scope: {}", filter == null ? "all APIs" : filter);
+
         ChatClientResponse response = chatClient.prompt()
-                .user(question)
+                .user(request.question())
+                .advisors(a -> {
+                    if (filter != null) {
+                        a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, filter);
+                    }
+                })
                 .call()
                 .chatClientResponse();
 

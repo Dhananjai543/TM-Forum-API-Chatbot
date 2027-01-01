@@ -18,6 +18,6 @@ public class ChatController {
 
     @PostMapping
     public ChatResponse chat(@Valid @RequestBody ChatRequest request) {
-        return chatService.ask(request.question());
+        return chatService.ask(request);
     }
 }
