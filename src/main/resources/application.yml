@@ -34,6 +34,10 @@ spring:
         distance-type: COSINE_DISTANCE
 
 app:
+  rag:
+    top-k: ${RAG_TOP_K:6}
+    # Chunks scoring below this cosine similarity are ignored; no chunks left means "I don't know".
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.3}
   ingest:
     locations: ${SPECS_LOCATIONS:file:specs/*.json,file:specs/*.yaml,file:specs/*.yml}
     on-startup: ${INGEST_ON_STARTUP:false}
