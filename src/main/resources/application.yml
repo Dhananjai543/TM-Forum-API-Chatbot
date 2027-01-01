@@ -9,6 +9,11 @@ spring:
     init:
       mode: always
   ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
     model:
       chat: bedrock-converse
       embedding: bedrock-titan
@@ -20,7 +25,8 @@ spring:
           options:
             model: "${CHAT_MODEL:us.amazon.nova-lite-v1:0}"
             temperature: 0.2
-            max-tokens: 800
+            # Full field lists of large TMF schemas need room; 800 cut them off.
+            max-tokens: ${CHAT_MAX_TOKENS:1500}
       titan:
         embedding:
           model: "${EMBEDDING_MODEL:amazon.titan-embed-text-v2:0}"
@@ -36,6 +42,10 @@ spring:
         distance-type: COSINE_DISTANCE
 
 app:
+  chat:
+    memory:
+      # Messages kept per conversation (user + assistant); older ones are dropped.
+      max-messages: ${CHAT_MEMORY_MAX_MESSAGES:20}
   rag:
     top-k: ${RAG_TOP_K:6}
     # Chunks scoring below this cosine similarity are ignored; no chunks left means "I don't know".
