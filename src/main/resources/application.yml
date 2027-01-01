@@ -1,16 +1,43 @@
 spring:
   application:
     name: tmf-api-chatbot
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tmfchat}
+    username: ${DB_USER:tmfchat}
+    password: ${DB_PASSWORD:tmfchat}
+  sql:
+    init:
+      mode: always
   ai:
+    model:
+      chat: bedrock-converse
+      embedding: bedrock-titan
     bedrock:
       aws:
         region: ${AWS_REGION:us-east-1}
       converse:
         chat:
           options:
-            model: ${CHAT_MODEL:us.amazon.nova-lite-v1:0}
+            model: "${CHAT_MODEL:us.amazon.nova-lite-v1:0}"
             temperature: 0.2
             max-tokens: 800
+      titan:
+        embedding:
+          model: "${EMBEDDING_MODEL:amazon.titan-embed-text-v2:0}"
+          input-type: text
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        # Must match the output size of EMBEDDING_MODEL (Titan Text v2 = 1024)
+        dimensions: ${EMBEDDING_DIMENSIONS:1024}
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+app:
+  ingest:
+    locations: ${SPECS_LOCATIONS:file:specs/*.json,file:specs/*.yaml,file:specs/*.yml}
+    on-startup: ${INGEST_ON_STARTUP:false}
+    max-chunk-chars: 6000
 
 management:
   endpoints:
